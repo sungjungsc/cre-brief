@@ -1,0 +1,371 @@
+<!--
+  WEEKLY CRE MARKET BRIEF — reusable template
+  ------------------------------------------------------------------
+  How the scheduled task uses this file:
+   1. Phase 2 clones this file to index.html (and archive/cre-brief-YYYY-MM-DD.html)
+   2. Fills the zones marked  <!-- FILL: ... -->  with real content
+   3. Leaves the CSS in <style> untouched so every week looks identical
+  Reusable components (copy the pattern, don't restyle):
+   - Delta chip:   <span class="chip up">+0.4%</span>  |  .down  |  .flat
+   - Flag chip:    <span class="chip flag">Oversupply</span>
+   - Data row:     add class="held" to a <tr> for a metro we own (bolds + accent rail)
+   - n/a value:    <span class="na">n/a this week</span>
+   - Stale flag:   <span class="stale">as of MM-DD</span> for figures >30 days old
+  No external calls: all CSS inline, fonts are system stacks only.
+
+  SELF-VERIFY before writing index.html — confirm every zone is filled:
+   [ ] <title> + <h1>  = this week's date
+   [ ] coverage window + generated timestamp
+   [ ] macro strip: 3 cells (10-yr, Fed, CRE debt/cap)
+   [ ] §2 multifamily: 1 row per held metro (Dallas, Houston, Indianapolis,
+       Columbus/Hilliard, Charlotte/Matthews) — class="held" on each
+   [ ] §3 student: national anchor block filled (RealPage + Yardi pace);
+       1 row per campus (GSU, UTSA, UT Austin, UCSB, UF, Michigan, Alabama,
+       USC-Columbia) with a supply/enrollment/pre-lease signal — n/a is the
+       exception, not the default
+   [ ] §4 hotels: 1 row each (LA/Burbank, Austin, OKC)
+   [ ] §5 watch: 3–5 items
+   [ ] leaderboard: Top 10 + Bottom 10, held metros class="held"
+   [ ] sources footer: 1 line per source + date; disclaimer intact
+   [ ] no leftover placeholder text ("Example Metro", "06-XX", sample rows)
+-->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly CRE Market Brief — 2026-12-06</title><!-- FILL: date -->
+<style>
+  :root{
+    --ink:#14181f; --paper:#ffffff; --panel:#f4f6f8; --panel-2:#eef1f5;
+    --line:#e2e6eb; --muted:#697079; --accent:#1f5f9e;
+    --up:#17795e; --down:#b23a48; --flag:#8a5a00;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono","Cascadia Mono","JetBrains Mono",Consolas,"Roboto Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--sans); font-size:15px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:0 24px 72px}
+
+  /* ---------- header band ---------- */
+  header{border-bottom:2px solid var(--ink); padding:34px 0 20px; margin-bottom:8px}
+  .eyebrow{
+    font-family:var(--mono); font-size:11px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--accent); margin:0 0 10px;
+  }
+  h1{
+    font-size:30px; line-height:1.12; font-weight:800; letter-spacing:-.015em;
+    margin:0 0 12px; max-width:22ch;
+  }
+  .meta{
+    font-family:var(--mono); font-size:12px; color:var(--muted);
+    display:flex; gap:20px; flex-wrap:wrap;
+  }
+  .meta b{color:var(--ink); font-weight:600}
+
+  /* ---------- macro strip (the hero: top-line rate readout) ---------- */
+  .macro{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line);
+    margin:22px 0 40px;
+  }
+  .macro .cell{background:var(--panel); padding:16px 18px}
+  .macro .k{
+    font-family:var(--mono); font-size:11px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--muted); margin:0 0 8px;
+  }
+  .macro .v{font-family:var(--mono); font-size:24px; font-weight:600; font-variant-numeric:tabular-nums}
+  .macro .sub{font-family:var(--mono); font-size:12px; color:var(--muted); margin-top:4px}
+
+  /* ---------- sections ---------- */
+  section{
+    display:grid; grid-template-columns:44px 1fr; gap:0 20px;
+    padding:30px 0; border-top:1px solid var(--line);
+  }
+  .num{
+    font-family:var(--mono); font-size:13px; font-weight:600;
+    color:var(--accent); padding-top:4px;
+  }
+  h2{font-size:19px; font-weight:700; letter-spacing:-.01em; margin:0 0 14px}
+  section > .body{grid-column:2}
+  p{margin:0 0 12px} p:last-child{margin-bottom:0}
+  .lede{color:var(--ink)}
+
+  /* ---------- chips ---------- */
+  .chip{
+    font-family:var(--mono); font-size:12px; font-weight:600;
+    padding:1px 7px; border-radius:3px; white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .chip.up{color:var(--up); background:rgba(23,121,94,.10)}
+  .chip.down{color:var(--down); background:rgba(178,58,72,.10)}
+  .chip.flat{color:var(--muted); background:var(--panel-2)}
+  .chip.flag{color:var(--flag); background:rgba(138,90,0,.10)}
+
+  /* ---------- tables ---------- */
+  table{width:100%; border-collapse:collapse; margin:6px 0 4px; font-size:14px}
+  th{
+    font-family:var(--mono); font-size:11px; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--muted); font-weight:600;
+    text-align:left; padding:8px 10px; border-bottom:1px solid var(--ink);
+  }
+  th.r,td.r{text-align:right}
+  td{padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+  td.num-cell{font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap}
+  tr.held td{font-weight:700}
+  tr.held td:first-child{box-shadow:inset 3px 0 0 var(--accent); padding-left:12px}
+  .src{font-family:var(--mono); font-size:11px; color:var(--muted); white-space:nowrap}
+  .na{color:var(--muted); font-style:italic}
+  .stale{font-family:var(--mono); font-size:11px; color:var(--flag)}
+  caption{caption-side:top; text-align:left; font-size:12px; color:var(--muted); margin-bottom:8px}
+
+  /* ---------- national anchor callout (student §3) ---------- */
+  .anchor{background:var(--panel); border-left:3px solid var(--accent); padding:12px 16px; margin:2px 0 18px; font-size:14px}
+  .anchor p{margin:0 0 6px} .anchor p:last-child{margin:0}
+  .tag{font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--muted); text-transform:uppercase; margin-right:6px}
+
+  /* ---------- leaderboard (two ranked columns) ---------- */
+  .board{display:grid; grid-template-columns:1fr 1fr; gap:24px}
+  .board h3{
+    font-family:var(--mono); font-size:12px; letter-spacing:.1em;
+    text-transform:uppercase; margin:0 0 6px; color:var(--ink);
+  }
+  .rank{font-family:var(--mono); color:var(--muted); width:2ch}
+
+  /* ---------- watch items ---------- */
+  ol.watch{margin:0; padding:0; list-style:none; counter-reset:w}
+  ol.watch li{
+    position:relative; padding:12px 0 12px 34px; border-bottom:1px solid var(--line);
+  }
+  ol.watch li:last-child{border-bottom:0}
+  ol.watch li::before{
+    counter-increment:w; content:counter(w);
+    position:absolute; left:0; top:12px;
+    font-family:var(--mono); font-size:12px; font-weight:600; color:var(--accent);
+  }
+
+  /* ---------- sources footer ---------- */
+  footer{
+    margin-top:40px; padding-top:20px; border-top:2px solid var(--ink);
+    font-family:var(--mono); font-size:12px; color:var(--muted);
+  }
+  footer h4{
+    font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink); margin:0 0 10px;
+  }
+  footer ul{margin:0; padding:0; list-style:none; display:grid; gap:5px}
+  .disclaimer{margin-top:18px; font-style:italic; line-height:1.5}
+
+  a{color:var(--accent); text-decoration:none; border-bottom:1px solid transparent}
+  a:hover{border-bottom-color:var(--accent)}
+  a:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+  @media (max-width:680px){
+    .wrap{padding:0 16px 56px}
+    h1{font-size:24px}
+    .macro{grid-template-columns:1fr}
+    section{grid-template-columns:1fr; gap:0}
+    .num{padding:0 0 6px}
+    section > .body{grid-column:1}
+    .board{grid-template-columns:1fr}
+  }
+  @media print{ body{font-size:11pt} a{color:var(--ink)} .macro .cell{background:#fff} }
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Weekly Brief · Stabilized Portfolio</p>
+    <h1>Weekly CRE Market Brief — 2026-12-06</h1><!-- FILL: date -->
+    <div class="meta">
+      <span>Coverage window <b>Nov 30 – Dec 06, 2026</b></span><!-- FILL: window -->
+      <span>Generated <b>2026-12-06 08:10 PT</b></span><!-- FILL: timestamp -->
+    </div>
+  </header>
+
+  <!-- ===== MACRO STRIP (hero) — FILL: 3 macro cells ===== -->
+  <div class="macro">
+    <div class="cell">
+      <p class="k">10-Yr Treasury</p>
+      <div class="v">5.07%</div>
+      <div class="sub"><span class="chip up">≈+2 bps</span> vs 11-19 · as of 12-04</div>
+    </div>
+    <div class="cell">
+      <p class="k">Fed / Rate Outlook</p>
+      <div class="v">Hike priced</div>
+      <div class="sub">25 bp on 12-09 ~97% (Kalshi) · 3.75–4.00% now · 12-04</div>
+    </div>
+    <div class="cell">
+      <p class="k">CRE Debt / Cap Rates</p>
+      <div class="v">4.75% core MF</div>
+      <div class="sub">MF spread 142 bps · <span class="stale">as of Q4'25</span></div>
+    </div>
+  </div>
+
+  <!-- ===== SECTION 1 ===== -->
+  <section>
+    <div class="num">01</div>
+    <div class="body">
+      <h2>Capital markets &amp; macro</h2>
+      <!-- FILL: one short paragraph -->
+      <p class="lede">The 10-year Treasury spent the week back above 5%, closing Friday at about 5.07% (5.08% on 12-03, after a 4.93% close on 11-30). The 30-year was 5.42% and the 30-year mortgage was 7.21%. November payrolls surprised to the downside at <span class="chip down">−6K</span> against an expected +90K, with Sep–Oct revised down 78K. Unemployment slipped to 4.0% only because the labor force shrank by 178K. Hike odds did not ease: Kalshi prices a 25 bp hike at the Dec 8–9 FOMC at ~97% (CME FedWatch 91.5% for 25 bp and 8.5% for 50 bp on 12-03), from a current target of 3.75–4.00%. No Q4'26 cap-rate data is out yet. CBRE's latest survey (Q4'25) shows core multifamily going-in caps at 4.75% and value-add at 5.26%, with MF loan spreads at 142 bps. About 60% of respondents expect no change, though more now expect caps to rise. Long rates above 5% leave little room for compression. <span class="src">Sources: Briefs.co 12-04; forecasts.org 12-03; Fox Business 12-04; Kalshi via FourWeekMBA 12-04; ABC 12-03; CBRE Q4'25</span></p>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2 ===== -->
+  <section>
+    <div class="num">02</div>
+    <div class="body">
+      <h2>Multifamily — by metro</h2>
+      <table>
+        <caption>Rent = YoY, all-unit basis unless noted. <b>Bold</b> = held market. Apartment List's Dec report (Nov data) is out: national <span class="chip up">+0.5%</span> YoY (Oct +0.1%), vacancy 6.9% (Feb peak 7.3%), and more than 1/3 of properties offering concessions (snippet est.). Its metro-level Nov figures did not surface, so metro rents are carried forward where tagged. Cross-check: RealPage Nov same-store asking rent was +1.7% YoY with occupancy at 94.9%. Occupancy = 100 − reported vacancy where only vacancy is published.</caption>
+        <thead>
+          <tr><th>Metro</th><th class="r">Rent YoY</th><th class="r">Occupancy</th><th>Supply / deliveries</th><th>Note</th><th class="r">Source</th></tr>
+        </thead>
+        <tbody>
+          <!-- FILL: one <tr> per metro; add class="held" for owned metros -->
+          <tr class="held"><td>Dallas</td><td class="r num-cell"><span class="chip down">−2.3%</span> <span class="stale">as of Aug</span></td><td class="r num-cell">93.8% <span class="stale">Q2</span></td><td>Pipeline near a 10-yr low; H1 move-ins beat deliveries by ~7k <span class="chip flag">Oversupply</span></td><td>Easing. Txn: Rise48 Equity acquired a 320-unit community in Carrollton (11-16; price n/a).</td><td class="r src">AptList (carried); Northmarq Q2; REJournals 11-16</td></tr>
+          <tr class="held"><td>Houston</td><td class="r num-cell"><span class="chip down">−1.5%</span> <span class="stale">Oct</span></td><td class="r num-cell">93.7% <span class="stale">Q3</span></td><td>TTM completions 11,975</td><td>RealPage Nov names Houston among the decliners ("sliding"; no % given). Avg rent $1,329 (Q3). TTM sales $5.2B at a 6.24% avg cap.</td><td class="r src">RealPage ~12-03; Yardi Oct; Matthews Q3</td></tr>
+          <tr class="held"><td>Indianapolis</td><td class="r num-cell"><span class="chip down">−0.3%</span> <span class="stale">carried</span></td><td class="r num-cell">93.1% <span class="stale">Oct</span></td><td>~2,100 units 2026</td><td>Stabilized occupancy −60 bps YoY; asking rents contracting. Txn: <span class="na">n/a this week</span></td><td class="r src">Yardi Matrix Oct-26 (carried)</td></tr>
+          <tr class="held"><td>Columbus (Hilliard)</td><td class="r num-cell"><span class="chip up">+0.6%</span> <span class="stale">as of Q2</span></td><td class="r num-cell">95.6% <span class="stale">Q3</span></td><td>Record ~10.3k delivered TTM; pipeline slowing</td><td>Q3 avg rent was a record $1,433, and Matthews projects rent growth reaccelerating toward 4.6% by YE. <i>Hilliard:</i> ~16.5% of the metro pipeline; one of the top-3 submarkets for projects underway. Lease-up competition is localized there.</td><td class="r src">Matthews Q2–Q3; Colliers Q2; MHN</td></tr>
+          <tr class="held"><td>Charlotte (Matthews)</td><td class="r num-cell"><span class="chip down">−2.5%</span> <span class="stale">as of Aug</span></td><td class="r num-cell">94.0% <span class="stale">Q3</span></td><td>Supply ebbing <span class="chip flag">Oversupply</span></td><td>Q3 rent $1,547 (−0.4%). No confirmed Charlotte deal in Nov; Greenside Apts (225u, Harbor Group) closed 11-13 in NC, metro unconfirmed. <i>Matthews:</i> no new item.</td><td class="r src">AptList (carried); Matthews Q3; traded.co</td></tr>
+          <tr class="held"><td>San Antonio</td><td class="r num-cell"><span class="chip down">−3.8%</span> <span class="stale">Oct</span></td><td class="r num-cell"><span class="na">n/a this week</span></td><td>Wall of deliveries still being absorbed <span class="chip flag">Oversupply</span></td><td>Steepest decline among large metros (Yardi: −3.4%, weakest of top 30). A top-5 concession market in 2026. TPR/CoStar see landlords regaining pricing power in late 2027–28.</td><td class="r src">AptList Oct; Yardi Aug; TPR 09-14</td></tr>
+          <tr class="held"><td>Austin</td><td class="r num-cell"><span class="chip down">−1.7%</span> <span class="stale">Oct</span></td><td class="r num-cell"><span class="na">n/a this week</span></td><td>2026 deliveries ~4.6k–10.3k (CoStar vs RealPage) <span class="chip flag">Oversupply</span></td><td>Turning. Q2 effective rent +1.8% QoQ to $1,316, the first gain after 12 quarters, but still −3.9% YoY. 37% of units offer concessions (15.2% avg).</td><td class="r src">Yardi Oct; RealPage Q2/Jul</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3 ===== -->
+  <section>
+    <div class="num">03</div>
+    <div class="body">
+      <h2>Student housing — by university market</h2>
+
+      <!-- FILL: national anchor -->
+      <div class="anchor">
+        <p><b>National pace (RealPage, Fall 2027):</b> 3.8% pre-leased as of Oct, vs 3.2% PY <span class="chip up">+0.6 pp</span>. Flat vs Sept (3.9%): the usual ~5–6 pt October jump did not happen. Beds more than 1 mile from campus rose to 2.4% from 1.4%. The Nov update is not yet out (PY Nov: ~17–18%). <span class="src">CRE Daily, Oct data</span></p>
+        <p><b>National pace (Yardi, 200 schools):</b> no Fall 2027 figure yet. Fall 2026 finished at 93% in Aug with rent growth of 1.1% <span class="stale">as of 09-2026</span>. MHN Oct-26: occupancy is set to finish the year below 2025. <span class="src">MHN</span></p>
+      </div>
+
+      <table>
+        <caption>Per-campus signal — new supply &gt; enrollment &gt; pre-lease. <span class="chip flag">Supply</span> = new beds / oversupply risk. Thin week for campus news; most rows are carried and tagged.</caption>
+        <thead>
+          <tr><th>Campus</th><th>What's new near campus this week</th><th class="r">Source</th></tr>
+        </thead>
+        <tbody>
+          <!-- FILL: one row per campus. -->
+          <tr><td>UT Austin</td><td><span class="chip flag">Supply</span> Greystar UT Law School Village under construction. <span class="stale">carried, as of 05-2026</span></td><td class="r src">local 05-26</td></tr>
+          <tr><td>Georgia State (GSU)</td><td><span class="tag">Enroll</span> Record fall enrollment of 54,320 (+1.24%). <span class="stale">carried, as of 10-14</span></td><td class="r src">GSU 10-14</td></tr>
+          <tr><td>UTSA</td><td><span class="tag">Txn</span> The Luxx (694 beds) acquired by Palladius. <span class="stale">carried, undated</span></td><td class="r src">local</td></tr>
+          <tr><td>UC Santa Barbara</td><td><span class="chip flag">Supply</span> San Benito (~2,240 beds) under construction. The 1,688-bed East Campus project ($566M) is Regents-approved and awaiting Coastal Commission review. Under the Goleta settlement, UCSB pays a $500/student fee over the enrollment cap.</td><td class="r src">ASUmag; Independent 08-26</td></tr>
+          <tr><td>Univ. of Florida</td><td><span class="chip flag">Supply</span> Gainesville has the largest private student-housing inventory in the US (31,399 beds). Balfour Beatty's 2,217-bed on-campus redevelopment is in progress. <span class="stale">carried, 07-2026</span></td><td class="r src">RentCafe; local 07-26</td></tr>
+          <tr><td>Michigan</td><td><span class="chip flag">Supply</span> Hub Ann Arbor William (638 beds) has delivered and Hub State follows in 2027. U-M has a 2,300-bed project. <span class="stale">carried, 07-2026</span></td><td class="r src">local 07-26</td></tr>
+          <tr><td>Alabama</td><td><span class="tag">Demand</span> Walker &amp; Dunlop's outlook ranks Alabama among the sector's stronger markets. Greystar Union on Frank (396 beds) adds supply.</td><td class="r src">CoStar 09-26</td></tr>
+          <tr><td>USC-Columbia</td><td><span class="tag">Enroll</span> Enrollment ~41,650 (+2.5%). The $210M, ~1,800-bed on-campus project is slipping. <span class="stale">carried, 09-2026</span></td><td class="r src">local 09-26</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4 ===== -->
+  <section>
+    <div class="num">04</div>
+    <div class="body">
+      <h2>Hotels</h2>
+      <table>
+        <caption>National context, CoStar weekly: Thanksgiving week (Nov 22–28) RevPAR <span class="chip up">+8.6%</span>, occupancy 51.0% (+2.5%), NYC ADR +14.0% (snippet est.). Week of Nov 8–14: RevPAR $106.37 (+12.9%), lifted at airport hotels by flight disruptions. Market-level figures are sparse.</caption>
+        <thead>
+          <tr><th>Market</th><th class="r">RevPAR</th><th class="r">ADR</th><th class="r">Occupancy</th><th>Demand driver</th><th class="r">Source</th></tr>
+        </thead>
+        <tbody>
+          <!-- FILL: one <tr> per hotel market -->
+          <tr><td>LA / Burbank</td><td class="r num-cell"><span class="chip up">+31.5%</span> <span class="stale">LA, Q1'26</span></td><td class="r num-cell"><span class="na">n/a this week</span></td><td class="r num-cell"><span class="na">n/a this week</span></td><td>Wildfire-displacement demand (now lapping); no Burbank-specific 2026 figure</td><td class="r src">carried</td></tr>
+          <tr><td>Austin</td><td class="r num-cell"><span class="chip down">Bottom-10</span> <span class="stale">Q1'26</span></td><td class="r num-cell"><span class="na">n/a this week</span></td><td class="r num-cell"><span class="na">n/a this week</span></td><td>Supply outpacing demand; convention center closed until 2029</td><td class="r src">CBRE Q1'26; M&amp;M</td></tr>
+          <tr><td>Oklahoma City</td><td class="r num-cell"><span class="na">n/a this week</span></td><td class="r num-cell">—</td><td class="r num-cell">—</td><td>—</td><td class="r src">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5 ===== -->
+  <section>
+    <div class="num">05</div>
+    <div class="body">
+      <h2>Watch items</h2>
+      <ol class="watch">
+        <!-- FILL: 3–5 <li> -->
+        <li><b>Dec 8–9 FOMC.</b> A 25 bp hike is ~fully priced despite the −6K payroll print. Watch the dots and the statement for 2027 guidance, and whether the 10-yr holds above 5% afterward. Floating-rate and 2027 maturities are most exposed.</li>
+        <li><b>Labor-demand divergence.</b> Negative payrolls and a shrinking labor force are a demand risk for absorption in recovering supply markets (Austin, San Antonio, Dallas, Charlotte). So far, national rent indices have firmed (AptList +0.5%, RealPage +1.7% YoY).</li>
+        <li><b>Fall 2027 student pre-lease.</b> The RealPage Nov print is due this month. Last year Nov jumped to ~17–18%; another flat print would confirm a late-starting season.</li>
+        <li><b>Hilliard pipeline.</b> Hilliard holds ~16.5% of Columbus construction. Lease-up concessions there could diverge from the firm metro-level rent.</li>
+        <li><b>Hotel holiday tailwind.</b> Thanksgiving RevPAR rose +8.6% on easy 2025 comps (−0.7%). Austin remains supply-pressured, and no OKC or Burbank data is published.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== LEADERBOARD ===== -->
+  <section>
+    <div class="num">06</div>
+    <div class="body">
+      <h2>Metro leaderboard — YoY multifamily rent growth</h2>
+      <p class="src" style="white-space:normal">Single index: Apartment List, all-unit basis. Ranks are carried forward from the Oct-data release and earlier months as tagged; Nov metro figures did not surface this week.</p>
+      <div class="board">
+        <div>
+          <h3>Top 10</h3>
+          <table>
+            <thead><tr><th class="rank">#</th><th>Metro</th><th class="r">YoY</th></tr></thead>
+            <tbody>
+              <!-- FILL: ranks 1–10; class="held" for owned metros -->
+              <tr><td class="rank">1</td><td>San Francisco</td><td class="r num-cell"><span class="chip up">+13%</span></td></tr>
+              <tr><td class="rank">2</td><td>San Jose</td><td class="r num-cell"><span class="chip up">+9%</span></td></tr>
+              <tr><td class="rank">3–10</td><td><span class="na">n/a this week</span></td><td class="r num-cell">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Bottom 10</h3>
+          <table>
+            <thead><tr><th class="rank">#</th><th>Metro</th><th class="r">YoY</th></tr></thead>
+            <tbody>
+              <!-- FILL: ranks 1–10 from the bottom -->
+              <tr class="held"><td class="rank">1</td><td>San Antonio</td><td class="r num-cell"><span class="chip down">−3.8%</span></td></tr>
+              <tr><td class="rank">2</td><td>Las Vegas</td><td class="r num-cell"><span class="chip down">−3.6%</span> <span class="stale">Aug</span></td></tr>
+              <tr><td class="rank">3</td><td>Denver</td><td class="r num-cell"><span class="chip down">−3.4%</span> <span class="stale">Sept</span></td></tr>
+              <tr class="held"><td class="rank">4</td><td>Austin</td><td class="r num-cell"><span class="chip down">−2.9%</span> <span class="stale">Sept</span></td></tr>
+              <tr><td class="rank">5</td><td>Phoenix</td><td class="r num-cell"><span class="chip down">−2.9%</span> <span class="stale">Sept</span></td></tr>
+              <tr class="held"><td class="rank">6</td><td>Dallas</td><td class="r num-cell"><span class="chip down">−2.3%</span> <span class="stale">Aug</span></td></tr>
+              <tr class="held"><td class="rank">7</td><td>Houston</td><td class="r num-cell"><span class="chip down">−2.2%</span> <span class="stale">Aug</span></td></tr>
+              <tr><td class="rank">8–10</td><td><span class="na">n/a this week</span></td><td class="r num-cell">—</td></tr>
+            </tbody>
+          </table>
+          <p class="src" style="white-space:normal;margin-top:8px">Other held metros: <b>Charlotte</b> −2.5% (Aug), <b>Atlanta</b> −0.2%, <b>Indianapolis</b> −0.3%, <b>Columbus</b> −0.3% (mid-pack, carried).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <h4>Sources</h4>
+    <ul>
+      <!-- FILL: one <li> per source with date pulled -->
+      <li>Apartment List National Rent Report — Dec 2026 release (Nov data), national via Bisnow snippet; metro ranks carried from Oct-data release (all-unit basis)</li>
+      <li>RealPage Market Analytics (via CRE Daily) — Nov 2026 rents, pub ~2026-12-03; student pre-lease Oct data, pub Nov 2026</li>
+      <li>Yardi Matrix National Multifamily Report — Oct 2026 (MHN / Multifamily Dive)</li>
+      <li>CoStar / STR weekly US hotel results (Hospitality Net, Vinetur) — wk ending 11-28 and 11-14, 2026</li>
+      <li>CBRE Q1'26 hotel figures; Marcus &amp; Millichap 2026 hotel outlook</li>
+      <li>Treasury yields: Briefs.co 2026-12-04; forecasts.org 2026-12-03; StockMarketWatch 2026-11-30</li>
+      <li>Fed odds: Kalshi / CME FedWatch via FourWeekMBA 2026-12-04, ABC News 2026-12-03; BLS Nov jobs via Fox Business 2026-12-04</li>
+      <li>CBRE Q4'25 Multifamily Underwriting Survey &amp; Lending Momentum Index</li>
+      <li>Matthews Q3'26 market reports (Columbus, Houston, Charlotte); Northmarq Q2'26 DFW; REJournals 2026-11-16; traded.co</li>
+      <li>Texas Public Radio 2026-09-14; ASUmag; RentCafe; CoStar 2026-09; prior findings (carried items tagged)</li>
+    </ul>
+    <p class="disclaimer">Informational market briefing only. Describes observed trends; not
+    investment advice and not a recommendation to buy, sell, or hold any asset.</p>
+  </footer>
+
+</div>
